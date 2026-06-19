@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-commerce Store</title>
+</head>
+<body>
+    <h1>E-commerce Store</h1>
+    
+    <div>
+        <label>Category: </label>
+        <select id="categorySelect">
+            <option value="all">All</option>
+        </select>
+    </div>
+
+    <div id="products"></div>
+
+    <script>
+        let allProducts = [];
+
+        // Fetch categories
+        fetch('https://fakestoreapi.com/products/categories')
+            .then(response => response.json())
+            .then(categories => {
+                const select = document.getElementById('categorySelect');
+                categories.forEach(category => {
+                    const option = document.createElement('option');
+                    option.value = category;
+                    option.textContent = category;
+                    select.appendChild(option);
+                });
+            });
+
+        // Fetch all products
+        fetch('https://fakestoreapi.com/products')
+            .then(response => response.json())
+            .then(data => {
+                allProducts = data;
+                displayProducts(data);
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                document.getElementById('products').innerHTML = 'Error loading products';
+            });
+
+        // Display products
+        function displayProducts(products) {
+            const container = document.getElementById('products');
+            container.innerHTML = '';
+            products.forEach(product => {
+                const div = document.createElement('div');
+                div.innerHTML = `
+                    <h3>${product.title}</h3>
+                    <img src="${product.image}" width="100" alt="${product.title}">
+                    <p>${product.description}</p>
+                    <p>Price: $${product.price}</p>
+                    <p>Rating: ${product.rating.rate} (${product.rating.count} reviews)</p>
+        
+                    <hr>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        // Filter on category change
+        document.getElementById('categorySelect').addEventListener('change', function(event) {
+            const selectedCategory = event.target.value;
+            if (selectedCategory === 'all') {
+                displayProducts(allProducts);
+            } else {
+                const filtered = allProducts.filter(product => product.category === selectedCategory);
+                displayProducts(filtered);
+            }
+        });
+    </script>
+</body>
+</html>
